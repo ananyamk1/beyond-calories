@@ -2,7 +2,7 @@
 **Enough food. Unequal health.** Trace how food availability, dietary composition, and grain trade intersect with anaemia prevalence in women aged 15–49.
 
 ## Use case
-National food energy availability cannot fully explain health outcomes. Beyond Calories connects countries, annual food profiles, food groups, comparable dietary peers and bilateral grain suppliers. It lets a user investigate similar food profiles with different anaemia outcomes, trace shared suppliers, and simulate direct import exposure to removal of a supplier. It is an exploratory research prototype, not a causal or clinical decision system.
+National food energy availability cannot fully explain health outcomes. Beyond Calories connects countries, annual food profiles, food groups, comparable dietary peers and bilateral grain suppliers. It lets a user select and compare two countries in the same year, investigate similar food profiles with different anaemia outcomes, trace shared suppliers, and simulate direct import exposure to removal of a supplier. The default Spain–Czechia comparison opens in 2023; the browser queries Relate for both selected profiles. It is an exploratory research prototype, not a causal or clinical decision system.
 
 ## How it uses Relate, and why
 - **Mode:** single persistent native file, `data/nutrition.rl` (Relate 1.6.0). Single-file mode keeps the entire persistent graph portable and reproducible. Anyone can clone the repository and inspect or query the graph locally without setting up a database server, creating an account or paying for infrastructure.
@@ -19,7 +19,7 @@ python -m unittest test_graph -v
 python query_demo.py --m49 586 --year 2023 --food wheat
 python -m http.server 8000 --directory dist
 ```
-Visit http://localhost:8000. The two Relate implementations are independent: native persistence for judges and a live in-browser graph for visitors. The browser downloads the bundled 9 MB engine and 4.8 MB evidence JSON once; wait for its status message.
+Visit http://localhost:8000. Choose a year, a country to explore and a comparison country. The two selected profiles are highlighted on the scatterplot and compared in the health, food composition, peer relationship and (2023 only) trade panels. Use Swap countries to explore either profile in depth. The two Relate implementations are independent: native persistence for judges and a live in-browser graph for visitors. The browser downloads the bundled 9 MB engine and 4.8 MB evidence JSON once; wait for its status message.
 
 ## Live demo
 [Open Beyond Calories](https://ananyamk1.github.io/beyond-calories/) · [Deployment workflow](https://github.com/ananyamk1/beyond-calories/actions/workflows/pages.yml).
@@ -62,3 +62,15 @@ All four native smoke tests passed. The actual deployed WebAssembly worker retur
 ## Zero-cost deployment and usage
 
 Core features have no API keys, billing accounts, metered model calls or paid infrastructure. The public browser app executes Relate locally in WebAssembly. The persistent native graph is included and can be queried offline. All core Python dependencies are free/open-source; data is sourced from public official downloads. AuraDB is strictly optional; use only its Free plan if you choose to try it, and do not upgrade. The project includes a GitHub Actions workflow to deploy to GitHub Pages from a public repository on GitHub Free (subject to the service's published usage limits), so the hosted demo does not depend on any paid account or on ChatGPT. Demo video is included in `demo/Beyond_Calories_Demo.mp4`.
+
+## Web integration checks
+
+Optional (free): install Playwright and Chromium, then run the browser tests. The tests validate all 14 years, two-country selection and swap, Spain/Czechia, supplier removal and missing trade, the three navigation sections, mobile overflow, live graph queries, and the integrity of all 2,405 observations.
+
+```sh
+python -m pip install playwright
+python -m playwright install chromium
+python -m unittest test_web -v
+```
+
+Set `CHROME_BIN` only if using a separate Chromium executable.

@@ -18,7 +18,26 @@ async function load(year){
  if(year===2023)batch('UNWIND $rows AS r MATCH (a:Country {m49:r.importer}),(b:Country {m49:r.m49}) CREATE (a)-[:IMPORTS_FROM {food:r.food,year:2023,tonnes:r.tonnes}]->(b)',Object.entries(data.trade).flatMap(([k,v])=>v.map(a=>({...a,importer:Number(k.split(':')[0]),food:k.split(':')[1]}))));
  loadedYear=year;
 }
-self.onmessage=async ({data:msg})=>{try{await load(msg.year);const p={m49:msg.m49,year:msg.year,food:msg.food,id:msg.m49+':'+msg.year};const peers=exec(data.queries.peers,p),foods=exec(data.queries.foods,p),trade=exec(data.queries.trade,p);
-const shared=msg.year===2023?exec('MATCH (c:Country)-[r:IMPORTS_FROM]->(s:Country)<-[t:IMPORTS_FROM]-(o:Country) WHERE c.m49=$m49 AND r.food=$food AND t.food=$food AND o.m49<>c.m49 RETURN s.name AS supplier,o.name AS other,t.tonnes AS tonnes ORDER BY tonnes DESC LIMIT 12',p):[];
-self.postMessage({id:msg.id,peers,foods,trade,shared,live:true});
-}catch(e){self.postMessage({id:msg.id,error:String(e)})}};
+
+// Serialize rebuilds and coalesce rapid UI changes, avoiding concurrent DB initialization.
+let busy=false,pending=null;
+function queryCountry(m49,year,food) {
+ const p={m49,year,food,id:m49+':'+year};
+ return {peers:exec(data.queries.peers,p),foods:exec(data.queries.foods,p),trade:exec(data.queries.trade,p)};
+}
+async function process(msg){
+ try{
+  await load(msg.year);
+  const result=queryCountry(msg.m49,msg.year,msg.food);
+  const comparison=msg.compareId==null?null:queryCountry(msg.compareId,msg.year,msg.food);
+  const shared=msg.year===2023?exec('MATCH (c:Country)-[r:IMPORTS_FROM]->(s:Country)<-[t:IMPORTS_FROM]-(o:Country) WHERE c.m49=$m49 AND r.food=$food AND t.food=$food AND o.m49<>c.m49 RETURN s.name AS supplier,o.name AS other,t.tonnes AS tonnes ORDER BY tonnes DESC LIMIT 12',{m49:msg.m49,food:msg.food}):[];
+  self.postMessage({id:msg.id,...result,comparison,shared,live:true});
+ }catch(e){self.postMessage({id:msg.id,error:String(e)})}
+}
+self.onmessage=async({data:msg})=>{
+ pending=msg;
+ if(busy)return;
+ busy=true;
+ try{while(pending){const next=pending;pending=null;await process(next);}}
+ finally{busy=false;}
+};
