@@ -1,0 +1,83 @@
+{
+  "coverage": {
+    "rows": 2405,
+    "countries": 178,
+    "years": [
+      2010,
+      2023
+    ],
+    "latest_countries": 175
+  },
+  "models": [
+    {
+      "features": "Energy + controls",
+      "model": "Ridge",
+      "mae": 6.53,
+      "mae_sd": 0.64,
+      "rmse": 8.44,
+      "r2": 0.402
+    },
+    {
+      "features": "Energy + controls",
+      "model": "Random forest",
+      "mae": 7.27,
+      "mae_sd": 1.02,
+      "rmse": 9.43,
+      "r2": 0.242
+    },
+    {
+      "features": "Energy + controls + food composition",
+      "model": "Ridge",
+      "mae": 6.35,
+      "mae_sd": 0.37,
+      "rmse": 8.38,
+      "r2": 0.417
+    },
+    {
+      "features": "Energy + controls + food composition",
+      "model": "Random forest",
+      "mae": 6.31,
+      "mae_sd": 0.38,
+      "rmse": 8.56,
+      "r2": 0.393
+    }
+  ],
+  "correlations": [
+    {
+      "feature": "total_kcal",
+      "rho": -0.549,
+      "p": 3.5620334639032855e-15,
+      "n": 175
+    },
+    {
+      "feature": "cereals_share",
+      "rho": 0.534,
+      "p": 2.687341754934011e-14,
+      "n": 175
+    },
+    {
+      "feature": "animal_share",
+      "rho": -0.652,
+      "p": 1.5217074459543586e-22,
+      "n": 175
+    },
+    {
+      "feature": "pulses_share",
+      "rho": 0.299,
+      "p": 5.7712732651135865e-05,
+      "n": 175
+    },
+    {
+      "feature": "log_gdp",
+      "rho": -0.645,
+      "p": 1.223589577404538e-21,
+      "n": 172
+    },
+    {
+      "feature": "sanitation",
+      "rho": -0.599,
+      "p": 2.2567557086151738e-17,
+      "n": 164
+    }
+  ]
+}
